@@ -414,7 +414,7 @@ function showUc(u){
  <div class="dlg-bar"><button type="button" class="btn ghost" data-close>&lsaquo; Kembali</button><a class="btn" id="ucWA" target="_blank" rel="noopener">Pesan lewat WA</a></div>`;
  const own=body.querySelector('.own'),ta=body.querySelector('#ucOwn'),isOwn=()=>li===u.lines.length;
  const upd=()=>{const f=ph[pi],l=isOwn()?(ta.value.trim()||'(akan saya tulis di sini)'):u.lines[li];own.hidden=!isOwn();
-  const img=f?new URL(f.src,location.href).href:'';
+  const img=f?new URL('p/'+f.src.replace(/\.jpg$/,'.html'),location.href).href:'';
   const msg=`Halo Mawar Sharon, saya mau pesan papan bunga *${u.name}*.\n\n`
    +`*Contoh papan:*\n${f?f.cap+' ('+pr(f)+')\n'+img:'-'}\n\n`
    +`*Tulisan:*\n${l?(isOwn()?l:'Nomor '+(li+1)+' - '+l):'-'}\n\n`
