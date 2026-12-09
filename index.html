@@ -417,7 +417,7 @@ function showUc(u){
   const img=f?new URL('p/'+f.src.replace(/\.jpg$/,'.html'),location.href).href:'';
   const msg=`Halo Mawar Sharon, saya mau pesan papan bunga *${u.name}*.\n\n`
    +`*Contoh papan:*\n${f?f.cap+' ('+pr(f)+')\n'+img:'-'}\n\n`
-   +`*Tulisan:*\n${l?(isOwn()?l:'Nomor '+(li+1)+' - '+l):'-'}\n\n`
+   +`*Tulisan:*\n${l?l:'-'}\n\n`
    +`*Untuk (nama):*\n\n\n`
    +`*Tanggal & alamat kirim:*\n`;
   body.querySelector('#ucWA').href=waURL(msg);
