@@ -350,7 +350,7 @@ const waURL=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
 const ucBy=Object.fromEntries(ucapan.map(u=>[u.k,u]));
 document.getElementById('ucs').innerHTML=ucapan.map(u=>`<button class="uc" data-h="${u.k}"><span class="ui" style="background:${u.c}">${ucIcon(u.ic,u.c)}</span><b>${esc(u.name)}</b><small>${esc(u.sub)}</small>${(u.photos||[]).length?`<small style="color:var(--rose);font-weight:800">${u.photos.length} contoh foto</small>`:''}</button>`).join('');
 {const rows=ucapan.filter(u=>(u.photos||[]).length).map(u=>u.photos.map(f=>[u,f]));const mix=[];for(let i=0;rows.some(r=>r[i]);i++)rows.forEach(r=>r[i]&&mix.push(r[i]));
-document.getElementById('strip').innerHTML=mix.map(([u,f])=>`<button class="work" data-h="${u.k}"><img src="${f.src}"${f.tall?' class="tall"':''} alt="${esc(u.name+' · '+f.cap)}" loading="lazy"><div><span class="cat">${esc(u.name)}</span><span class="row"><span>${esc(f.cap)}</span><span class="price" style="color:var(--rose)">${pr(f)}</span></span></div></button>`).join('');}
+document.getElementById('strip').innerHTML=mix.map(([u,f])=>`<button class="work" data-h="${u.k}" data-pi="${u.photos.indexOf(f)}"><img src="${f.src}"${f.tall?' class="tall"':''} alt="${esc(u.name+' · '+f.cap)}" loading="lazy"><div><span class="cat">${esc(u.name)}</span><span class="row"><span>${esc(f.cap)}</span><span class="price" style="color:var(--rose)">${pr(f)}</span></span></div></button>`).join('');}
 document.getElementById('ideas').innerHTML=ideas.map(d=>`<button class="idea" data-h="${d.k}">
  <div class="pic">${ideaPic(d)}</div>
  <div class="body"><h3>${esc(d.name)}</h3><span class="muted" style="font-size:14px">${d.bom.length} bahan · ${d.note}</span>
@@ -398,8 +398,9 @@ function showItem(it){
  ${u.length?`<ul class="uses">${u.map(d=>`<li><a href="#${d.k}">${esc(d.name)}</a> <span class="muted">· total bahan ${rp(total(d.bom))}</span></li>`).join('')}</ul>`:`<p class="muted">Contoh rangkaian untuk barang ini segera ditambahkan.</p>`}
  ${copyBox(it.k)}<a class="btn" href="${waURL(msg)}" target="_blank" rel="noopener">Pesan via WhatsApp</a>`;
 }
+let prePi=-1;
 function showUc(u){
- const ph=u.photos||[];let pi=-1,li=-1;
+ const ph=u.photos||[];let pi=prePi,li=-1;prePi=-1;
  body.innerHTML=`<button class="x" data-close aria-label="Tutup">×</button>
  <div style="display:flex;gap:16px;align-items:center"><span class="ui" style="background:${u.c};width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none">${ucIcon(u.ic,u.c)}</span><div><h2>${esc(u.name)}</h2><span class="muted">${esc(u.sub)}</span></div></div>
  <p style="font-size:20px;margin:18px 0 0">Mulai dari <span class="price" style="color:var(--rose)">${rp(u.from)}</span></p>
@@ -435,7 +436,7 @@ function route(){
  else if(dlg.open)dlg.close();
 }
 document.addEventListener('click',e=>{
- const o=e.target.closest('[data-h]');if(o){location.hash=o.dataset.h;return}
+ const o=e.target.closest('[data-h]');if(o){prePi=o.dataset.pi!=null?+o.dataset.pi:-1;if(location.hash==='#'+o.dataset.h)route();else location.hash=o.dataset.h;return}
  if(e.target.closest('[data-close]')||e.target===dlg){dlg.close();return}
  const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>{c.textContent='Tersalin ✓'},()=>{c.textContent='Salin manual'})}
 });
