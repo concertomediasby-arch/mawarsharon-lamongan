@@ -94,7 +94,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
     
     <p class="grosir">Punya toko bunga atau mau merangkai sendiri? <a href="#barang">Lihat grosir bahan &rarr;</a></p>
   </div>
-  <div class="photo" id="heroPhoto" data-h="ucapan-pernikahan" data-pi="0" role="button" tabindex="0" aria-label="Lihat papan ini"><div class="frame"><img id="heroImg" src="wedding-merah.jpg" alt="Papan bunga pernikahan merah-emas hasil kerja Mawar Sharon" width="1086" height="815"></div>
+  <div class="photo" id="heroPhoto" data-h="ucapan-pernikahan" data-pi="0" role="button" tabindex="0" aria-label="Lihat papan ini"><div class="stack" id="stack"></div>
     <div class="tag"><small id="heroCap">Papan Pernikahan</small><b id="heroPrice">Rp 450 rb</b></div></div>
 </div>  <div class="strip-wrap" id="hasil-kerja">
     <div class="strip-head"><h2>Papan yang sudah kami kirim</h2><span class="nav-btns"><button type="button" class="sbtn" data-dir="-1" aria-label="Foto sebelumnya">&lsaquo;</button><button type="button" class="sbtn" data-dir="1" aria-label="Foto berikutnya">&rsaquo;</button></span></div>
@@ -527,29 +527,34 @@ document.querySelectorAll('.sbtn').forEach(b=>b.addEventListener('click',()=>{co
 </style>
 <style>
 #heroPhoto{cursor:pointer}
-#heroImg,#heroPhoto .tag{transition:opacity .6s ease}
-#heroPhoto.fade #heroImg,#heroPhoto.fade .tag{opacity:0}
+.stack{position:relative;aspect-ratio:1086/814;margin:20px 10px 30px}
+.stack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:10px solid #fff;border-radius:14px!important;box-shadow:0 18px 40px -16px rgba(60,20,25,.45);transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .8s}
+.stack img.p0{z-index:5;transform:none}
+.stack img.p1{z-index:4;transform:rotate(-5deg) translate(-14px,8px)}
+.stack img.p2{z-index:3;transform:rotate(4deg) translate(16px,12px)}
+.stack img.ph{z-index:1;opacity:0;transform:rotate(4deg) translate(16px,12px)}
+.stack img.out{z-index:6;transform:translate(-75%,-6%) rotate(-14deg);opacity:0}
+#heroPhoto .tag{z-index:7;bottom:-6px}
 </style>
-<script>
-(function(){
- const box=document.getElementById('heroPhoto');if(!box)return;
- const img=document.getElementById('heroImg'),cap=document.getElementById('heroCap'),price=document.getElementById('heroPrice');
- const order=['wedding-merah','duka-biru','jabatan-merah','wedding-putih','duka-hitam','sertijab-merah','wedding-hijau'];
- const list=[];
- order.forEach(n=>(window.UC||[]).forEach(u=>(u.photos||[]).forEach((f,i)=>{if(f.src===n+'.jpg'&&f.price)list.push({u,f,i})})));
- if(list.length<2)return;
- list.forEach(x=>{const im=new Image();im.src=x.f.src});
- let n=0,paused=false;
- const show=x=>{img.src=x.f.src;img.alt='Papan bunga '+x.u.name+' hasil kerja Mawar Sharon, '+x.f.cap;
-  cap.textContent='Papan '+x.u.name.split(' /')[0];price.textContent='Rp '+Math.round(x.f.price/1000)+' rb';
-  box.dataset.h=x.u.k;box.dataset.pi=x.i};
- const next=()=>{if(paused||document.hidden||box.offsetParent===null)return;
-  n=(n+1)%list.length;box.classList.add('fade');
-  setTimeout(()=>{show(list[n]);box.classList.remove('fade')},600)};
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(next,4000);
- box.addEventListener('mouseenter',()=>paused=true);box.addEventListener('mouseleave',()=>paused=false);
- box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();box.click()}});
-})();
-</script>
+<script>(function(){
+const box=document.getElementById('heroPhoto');
+const order=['wedding-merah','duka-biru','jabatan-merah','wedding-putih','duka-hitam','sertijab-merah','wedding-hijau'];
+const list=[];order.forEach(n=>(window.UC||[]).forEach(u=>(u.photos||[]).forEach((f,i)=>{if(f.src===n+'.jpg'&&f.price)list.push({u,f,i})})));
+const cap=document.getElementById('heroCap'),price=document.getElementById('heroPrice');
+let n=0,paused=false,timer;
+const label=x=>{cap.textContent='Papan '+x.u.name.split(' /')[0];price.textContent='Rp '+Math.round(x.f.price/1000)+' rb';box.dataset.h=x.u.k;box.dataset.pi=x.i};
+const auto=()=>{clearInterval(timer);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(()=>{if(!paused&&!document.hidden)go(n+1)},4000)};
+box.addEventListener('mouseenter',()=>paused=true);box.addEventListener('mouseleave',()=>paused=false);
+const stop=e=>e.stopPropagation();
+
+const st=document.getElementById('stack');
+const els=list.map(x=>{const im=document.createElement('img');im.src=x.f.src;im.alt='Papan '+x.u.name+', '+x.f.cap;st.appendChild(im);return im});
+const place=()=>els.forEach((im,k)=>{const d=(k-n+list.length)%list.length;im.className=d===0?'p0':d===1?'p1':d===2?'p2':'ph'});
+function go(k){const prev=els[n];n=(k+list.length)%list.length;prev.className='out';
+ els.forEach((im,q)=>{if(im!==prev){const d=(q-n+list.length)%list.length;im.className=d===0?'p0':d===1?'p1':d===2?'p2':'ph'}});
+ label(list[n]);setTimeout(()=>{prev.style.transition='none';prev.className='ph';prev.offsetWidth;prev.style.transition=''},800)}
+place();label(list[0]);auto();
+box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();box.click()}});
+})();</script>
 </body>
 </html>
