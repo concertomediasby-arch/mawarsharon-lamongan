@@ -94,8 +94,8 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
     
     <p class="grosir">Punya toko bunga atau mau merangkai sendiri? <a href="#barang">Lihat grosir bahan &rarr;</a></p>
   </div>
-  <div class="photo"><div class="frame"><img src="wedding-merah.jpg" alt="Papan bunga pernikahan merah-emas hasil kerja Mawar Sharon" width="1086" height="815"></div>
-    <div class="tag"><small>Papan Pernikahan</small><b>Rp 450 rb</b></div></div>
+  <div class="photo" id="heroPhoto" data-h="ucapan-pernikahan" data-pi="0" role="button" tabindex="0" aria-label="Lihat papan ini"><div class="frame"><img id="heroImg" src="wedding-merah.jpg" alt="Papan bunga pernikahan merah-emas hasil kerja Mawar Sharon" width="1086" height="815"></div>
+    <div class="tag"><small id="heroCap">Papan Pernikahan</small><b id="heroPrice">Rp 450 rb</b></div></div>
 </div>  <div class="strip-wrap" id="hasil-kerja">
     <div class="strip-head"><h2>Papan yang sudah kami kirim</h2><span class="nav-btns"><button type="button" class="sbtn" data-dir="-1" aria-label="Foto sebelumnya">&lsaquo;</button><button type="button" class="sbtn" data-dir="1" aria-label="Foto berikutnya">&rsaquo;</button></span></div>
     <p class="range">Harga mulai <b>Rp 400 rb</b> sampai <b>Rp 1,25 jt</b> ke atas, tergantung banyaknya bunga.</p>
@@ -295,6 +295,7 @@ const ucIcon=(t,c)=>`<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden
  house:'<path d="M8 22L24 9l16 13"/><path d="M12 19v19h24V19"/><path d="M21 38v-9h6v9"/>',
  heart:'<path d="M24 38S9 29 9 19a7.5 7.5 0 0 1 15-2 7.5 7.5 0 0 1 15 2c0 10-15 19-15 19z"/>'
 }[t]}</svg>`;
+window.UC=ucapan;
 const rp=n=>'Rp '+n.toLocaleString('id-ID');
 const pr=f=>f.price?rp(f.price):'Tanya harga';
 const L=i=>String.fromCharCode(65+i);
@@ -524,5 +525,31 @@ document.querySelectorAll('.sbtn').forEach(b=>b.addEventListener('click',()=>{co
 .own textarea{width:100%;box-sizing:border-box;border:3px solid var(--rose);border-radius:14px;padding:12px;font:inherit;font-size:17px;line-height:1.4;resize:vertical}
 .pick.ln .no{font-size:17px}
 </style>
+<style>
+#heroPhoto{cursor:pointer}
+#heroImg,#heroPhoto .tag{transition:opacity .6s ease}
+#heroPhoto.fade #heroImg,#heroPhoto.fade .tag{opacity:0}
+</style>
+<script>
+(function(){
+ const box=document.getElementById('heroPhoto');if(!box)return;
+ const img=document.getElementById('heroImg'),cap=document.getElementById('heroCap'),price=document.getElementById('heroPrice');
+ const order=['wedding-merah','duka-biru','jabatan-merah','wedding-putih','duka-hitam','sertijab-merah','wedding-hijau'];
+ const list=[];
+ order.forEach(n=>(window.UC||[]).forEach(u=>(u.photos||[]).forEach((f,i)=>{if(f.src===n+'.jpg'&&f.price)list.push({u,f,i})})));
+ if(list.length<2)return;
+ list.forEach(x=>{const im=new Image();im.src=x.f.src});
+ let n=0,paused=false;
+ const show=x=>{img.src=x.f.src;img.alt='Papan bunga '+x.u.name+' hasil kerja Mawar Sharon, '+x.f.cap;
+  cap.textContent='Papan '+x.u.name.split(' /')[0];price.textContent='Rp '+Math.round(x.f.price/1000)+' rb';
+  box.dataset.h=x.u.k;box.dataset.pi=x.i};
+ const next=()=>{if(paused||document.hidden||box.offsetParent===null)return;
+  n=(n+1)%list.length;box.classList.add('fade');
+  setTimeout(()=>{show(list[n]);box.classList.remove('fade')},600)};
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(next,4000);
+ box.addEventListener('mouseenter',()=>paused=true);box.addEventListener('mouseleave',()=>paused=false);
+ box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();box.click()}});
+})();
+</script>
 </body>
 </html>
