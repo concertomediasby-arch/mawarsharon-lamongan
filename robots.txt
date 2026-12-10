@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://concertomediasby-arch.github.io/mawarsharon-lamongan/sitemap.xml
