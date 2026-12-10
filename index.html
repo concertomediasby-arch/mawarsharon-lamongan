@@ -193,10 +193,6 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
     <div class="step"><b>2</b><h3>Tekan tombol WhatsApp</h3><p class="muted">Pesan otomatis berisi kode barang dan jumlahnya.</p></div>
     <div class="step"><b>3</b><h3>Kami konfirmasi</h3><p class="muted">Stok, total harga, dan pengiriman ke Lamongan dan sekitarnya.</p></div>
   </div>
-  <div class="wa">
-    <div><h3 style="margin-bottom:8px">Ditanya pelanggan? Cukup kirim link.</h3><p class="muted">Setiap barang punya link sendiri. Contoh pesan yang dikirim Mawar Sharon ke orang yang bertanya:</p></div>
-    <div class="bubble" id="bubble"></div>
-  </div>
 </div></section>
 
 <style>
@@ -374,7 +370,7 @@ fEl.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!
 q.addEventListener('input',renderItems);renderItems();
 
 const ex=byK['dek-05'];
-document.getElementById('bubble').textContent=`*${ex.name.toUpperCase()} (${ex.k.toUpperCase()})*\nPelengkap buket wisuda\nHarga ${rp(ex.p)} / ${ex.unit}\n\nFoto, ide & contoh rangkaian di Mawar Sharon:\n${link(ex.k)}`;
+if(document.getElementById('bubble'))document.getElementById('bubble').textContent=`*${ex.name.toUpperCase()} (${ex.k.toUpperCase()})*\nPelengkap buket wisuda\nHarga ${rp(ex.p)} / ${ex.unit}\n\nFoto, ide & contoh rangkaian di Mawar Sharon:\n${link(ex.k)}`;
 
 const dlg=document.getElementById('dlg'),body=document.getElementById('dlgBody');
 function copyBox(h){return `<div class="link"><input readonly value="${esc(link(h))}" aria-label="Link halaman ini"><button class="btn ghost" data-copy="${esc(link(h))}">Salin link</button></div>`}
